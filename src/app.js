@@ -3,6 +3,7 @@ import cors from "cors";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./swagger.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
+import routes from "./routes/index.js";
 
 const app = express();
 
@@ -18,9 +19,12 @@ app.use(
 app.use(express.json());
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+app.use("/api/v1", routes);
 app.get("/", (req, res) => {
   res.send("Hello World! Server is running");
 });
+
+
 
 app.use((req, res, next) => {
     const error = new Error(`Route not found: ${req.originalUrl}`);

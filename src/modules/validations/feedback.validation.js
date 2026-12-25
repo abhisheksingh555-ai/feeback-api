@@ -1,0 +1,37 @@
+
+import { z } from "zod";
+
+export const createFeedbackSchema = z.object({
+    name: z.string()
+        .trim()
+        .min(2, "Name must contain at least 2 characters")
+        .max(50, "Name cannot exceed 50 characters"),
+
+    message: z.string()
+        .trim()
+        .min(1, "Message is required")
+        .max(1000, "Message cannot exceed 1000 characters"),
+
+    rating: z.number()
+        .int("Rating must be an integer")
+        .min(1, "Rating must be at least 1")
+        .max(5, "Rating cannot exceed 5")
+});
+
+export const validateFeedback = (req, res, next) => {
+    const result = createFeedbackSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json({
+            success: false,
+            message: "Validation failed",
+            errors: result.error.issues.map(issue => ({
+                field: issue.path.join("."),
+                message: issue.message
+            }))
+        });
+    }
+
+    req.body = result.data;
+    next();
+};
