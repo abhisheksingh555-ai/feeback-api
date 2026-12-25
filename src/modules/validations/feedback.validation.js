@@ -35,3 +35,46 @@ export const validateFeedback = (req, res, next) => {
     req.body = result.data;
     next();
 };
+
+
+
+const feedbackQuerySchema = z.object({
+    search: z.string().trim().optional(),
+
+    rating: z.coerce.number()
+        .int()
+        .min(1)
+        .max(5)
+        .optional(),
+
+    isActive: z.enum(["true", "false"]).optional(),
+
+    sortBy: z.enum([
+        "name",
+        "rating",
+        "createdAt",
+        "updatedAt"
+    ]).optional(),
+
+    order: z.enum(["asc", "desc"]).optional(),
+
+    page: z.coerce.number().int().min(1).optional(),
+
+    limit: z.coerce.number().int().min(1).max(100).optional()
+}).strict();
+
+export const validateFeedbackQuery = (req, res, next) => {
+    const result = feedbackQuerySchema.safeParse(req.query);
+
+    if (!result.success) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid query parameters",
+            errors: result.error.flatten().fieldErrors
+        });
+    }
+
+    res.locals.validatedQuery = result.data;
+
+    next();
+};

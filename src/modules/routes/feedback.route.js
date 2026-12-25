@@ -9,13 +9,13 @@ import {
     deleteFeedback
 } from "../controllers/feedback.controller.js";
 
-import { validateFeedback } from "../validations/feedback.validation.js";
+import { validateFeedback, validateFeedbackQuery } from "../validations/feedback.validation.js";
 
 const router = express.Router();
 
 router.post("/", validateFeedback, createFeedback);
 
-router.get("/", getAllFeedback);
+router.get("/", validateFeedbackQuery, getAllFeedback);
 
 router.get("/:id", getFeedbackById);
 

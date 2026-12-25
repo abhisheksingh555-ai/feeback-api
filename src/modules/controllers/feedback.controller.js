@@ -26,12 +26,14 @@ export const createFeedback = async (req, res, next) => {
 
 export const getAllFeedback = async (req, res, next) => {
     try {
-        const feedback = await getAllFeedbackService();
+        const result = await getAllFeedbackService(
+            res.locals.validatedQuery
+        );
 
         return successResponse(
             res,
             "Feedback fetched successfully",
-            feedback
+            result
         );
     } catch (error) {
         next(error);
